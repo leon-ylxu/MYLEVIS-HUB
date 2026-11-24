@@ -1,6 +1,6 @@
 # 接入与使用 MyLevis Hub
 
-本指南与 Skill 1.0.0 配套。Skill 的查询流程要求 Hub 提供免费的 `get_account` 和 `search_tools`；提供 `mylevis-hub-doc` 的版本还会返回本指南、GitHub 和 ZIP 下载入口。文档与 Skill 已公开不代表你连接的服务器已更新；缺少工具时先刷新客户端工具列表，仍未出现则核对服务端版本，不通过业务调用试探。
+本指南与 Skill 1.1.0 配套。Skill 的查询流程要求 Hub 提供免费的 `get_account` 和 `search_tools`；提供 `mylevis-hub-doc` 的版本还会返回本指南、GitHub 和 ZIP 下载入口。支持费用回执的新版 Hub 另提供免费的 `get_usage`。文档与 Skill 已公开不代表你连接的服务器已更新；缺少工具时先刷新客户端工具列表，仍未出现则核对服务端版本，不通过业务调用试探。
 
 [GitHub 仓库](https://github.com/mylevis-official/MYLEVIS-HUB) · [Skill 源码](https://github.com/mylevis-official/MYLEVIS-HUB/tree/main/skills/mylevis-hub) · [官网接入说明](https://mylevis.com/docs/mcp-hub/) · [套餐与积分](https://mylevis.com/pricing/)
 
@@ -40,10 +40,10 @@ bearer_token_env_var = "MYLEVIS_MCP_KEY"
 安装 mylevis-hub Skill 到当前项目，保留已有本地修改。暂不调用业务工具。
 ```
 
-也可下载 [Skill 1.0.0 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/1.0.0/mylevis-hub.zip)，核对 SHA-256 后解压：
+也可下载 [Skill 1.1.0 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/1.1.0/mylevis-hub.zip)，核对 SHA-256 后解压：
 
 ```text
-f06e98952deb39937a05471604ec85dc37c5e5ef5c43d36f769c4305243b912c
+99ffa47ded48df32424ba8911e2d38b0ccb0c96c585c8ac0b2d5251593e19c45
 ```
 
 ZIP 中只有 `mylevis-hub/SKILL.md` 和 `mylevis-hub/agents/openai.yaml`，与本仓库对应版本一致，不含连接凭据。Codex 单项目安装时，将整个 `mylevis-hub` 文件夹放到目标项目的 `.agents/skills/`；当前用户安装可用 `~/.agents/skills/`。其他客户端使用其自己的 Skill 目录，`agents/openai.yaml` 是可选的 Codex 展示信息。
@@ -56,10 +56,11 @@ ZIP 中只有 `mylevis-hub/SKILL.md` 和 `mylevis-hub/agents/openai.yaml`，与�
 | --- | --- |
 | `mylevis-hub-doc` | 免费返回官方文档、GitHub Skill 和 ZIP 链接，由客户端自行下载 |
 | `get_account` | 免费查询当前凭据范围、会员状态、Hub 可用积分与试用有效期 |
+| `get_usage` | 新版 Hub 免费按本任务的调用 ID 查询逐笔实际扣费、预占和汇总 |
 | `search_tools` | 免费查询当前范围内的工具、服务说明、参数 schema 和单价 |
 | `execute_tool` 或原生业务工具 | 执行用户授权的任务，按当前业务工具规则结算 |
 
-三种查询工具在搜索模式和指定服务模式下均可使用。搜索模式用返回的 `tool_id` 调用 `execute_tool`；指定服务模式直接调用返回的 `name`，不要假设该模式提供 `execute_tool`。已安装 Skill 的 Agent 可复用其流程，无需每次重新下载指南。
+上述免费查询在搜索模式和指定服务模式下均可使用。搜索模式用返回的 `tool_id` 调用 `execute_tool`；指定服务模式直接调用返回的 `name`，不要假设该模式提供 `execute_tool`。已安装 Skill 的 Agent 可复用其流程，无需每次重新下载指南。
 
 连接后先做以下验证：
 
@@ -76,8 +77,12 @@ ZIP 中只有 `mylevis-hub/SKILL.md` 和 `mylevis-hub/agents/openai.yaml`，与�
 - `SUBSCRIPTION_EXPIRED`、`TRIAL_EXHAUSTED`、`INSUFFICIENT_CREDITS`：说明原因并免费刷新账号；用户完成续费或充值后重新查询，再继续仍获授权的任务。
 - `PERMISSION_DENIED` 或无效凭据：回到客户端的授权或连接入口，核对密钥范围，不通过换服务绕过权限。
 - 超时或执行结果不明：先核对调用记录，避免盲目重试造成重复执行或收费。
+- 参数 schema 错误：按 `details.path`、`validator` 和 `expected` 修正字段；合法的数字参数不应一律改成字符串。校验失败不会进入业务准入。
+- 第三方业务报错或空数据：即使 `isError=False`，也要说明未取得有效业务结果。Hub 保留第三方原文与 MCP 标记，费用按实际结算记录核对。
 
 Hub 积分、供应商 token / 额度与外部 AI 客户端自身费用分别计算。执行前估算与已结算金额分别说明；只有取得实际结算记录才写“实际扣费”。成功缓存命中也可能按次收费，业务结果为空不等同于免单。
+
+支持费用回执的 Hub 会在业务结果旁返回独立的 `mylevis_usage`，包括 `call_id`、`execution_state`、`settlement_state`、`quoted_credits`、`charged_credits` 和 `reserved_credits`。保存本任务的调用 ID，结束时用免费的 `get_usage` 查询，按免费查询、业务调用、有效数据结果和实际费用分别报告。每次最多查询 100 个 ID，只接受当前密钥的调用，重复 ID 不重复计数；`pending_count` 大于 0 时仍有预占，不能把已结算金额说成最终总费用。回执查询不可用或结算状态为 `unknown` 时，金额尚未核实，不能按 0、请求数或余额差代替。旧 Hub 缺少该工具时，查看 MyLevis 调用记录即可，重复安装 Skill 不会增加服务端能力。
 
 ## 更新
 
