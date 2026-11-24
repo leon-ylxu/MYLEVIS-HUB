@@ -7,8 +7,10 @@ MYLEVIS HUB 是 MyLevis 提供的跨境电商 MCP 工具服务。它将不同平
 ## 从这里开始
 
 1. 在 MyLevis 官网注册并登录，进入[账号中心的 MYLEVIS HUB 接入页](https://mylevis.com/account/?tab=mcp)，创建个人密钥，取得账号中心显示的远程 MCP 地址。
-2. 确认你的 AI 客户端支持远程 MCP（Streamable HTTP）及自定义 `Authorization` 请求头。参考[快速接入说明](docs/quickstart.md)和[脱敏 JSON 模板](config/mylevis-hub.example.json)完成配置；不同客户端的具体入口以其当前版本为准。
-3. 在客户端确认连接和可用工具，再根据实际业务需要选择工具。调用前核对工具参数、授权要求和积分消耗。
+2. 确认你的 AI 客户端支持远程 MCP（Streamable HTTP），并使用其支持的 OAuth 或自定义 `Authorization` 请求头接入。参考[快速接入说明](docs/quickstart.md)和[脱敏 JSON 模板](config/mylevis-hub.example.json)完成配置；不同客户端的具体入口以其当前版本为准。
+3. 在客户端确认连接和可用工具。提供 `mylevis-hub-doc` 的 Hub 可免费返回官方指南和 Skill 下载入口；也可直接阅读[快速接入说明](docs/quickstart.md)，或安装 [MyLevis Hub Skill](skills/mylevis-hub)。调用前核对工具参数、授权要求和积分消耗。
+
+**Agent Skill**：[GitHub 源码](skills/mylevis-hub) · [OSS 下载 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/mylevis-hub.zip) · [安装、验证与更新](docs/quickstart.md#安装-skill可选)
 
 ## 官网当前展示的平台与服务
 
@@ -26,6 +28,7 @@ MYLEVIS HUB 是 MyLevis 提供的跨境电商 MCP 工具服务。它将不同平
 | --- | --- |
 | [快速接入说明](docs/quickstart.md) | 获取配置、连接测试、两种密钥范围及计费核对 |
 | [配置模板](config/mylevis-hub.example.json) | 远程 MCP 和认证头的占位符示例 |
+| [MyLevis Hub Skill](skills/mylevis-hub) | 查询账号、比较工具与费用、按任务和预算执行的 Agent 使用流程 |
 | [支持与反馈](SUPPORT.md) | 查文档、反馈接入问题和联系 MyLevis |
 | [安全反馈](SECURITY.md) | 私下报告密钥泄露或安全问题 |
 

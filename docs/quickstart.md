@@ -1,38 +1,88 @@
-# 快速接入 MYLEVIS HUB
+# 接入与使用 MyLevis Hub
 
-完整、现行的操作步骤以[官网接入文档](https://mylevis.com/docs/mcp-hub/)为准。本页帮助你理解连接前要准备什么，以及连接后如何验证。
+本指南与 Skill 1.0.0 配套。Skill 的查询流程要求 Hub 提供免费的 `get_account` 和 `search_tools`；提供 `mylevis-hub-doc` 的版本还会返回本指南、GitHub 和 ZIP 下载入口。文档与 Skill 已公开不代表你连接的服务器已更新；缺少工具时先刷新客户端工具列表，仍未出现则核对服务端版本，不通过业务调用试探。
 
-## 前置条件
+[GitHub 仓库](https://github.com/mylevis-official/MYLEVIS-HUB) · [Skill 源码](https://github.com/mylevis-official/MYLEVIS-HUB/tree/main/skills/mylevis-hub) · [官网接入说明](https://mylevis.com/docs/mcp-hub/) · [套餐与积分](https://mylevis.com/pricing/)
 
-- MyLevis 账号，以及从[账号中心](https://mylevis.com/account/?tab=mcp)取得的 MYLEVIS HUB 远程 MCP 地址和个人密钥。
-- 支持远程 MCP（Streamable HTTP）和自定义认证头的 AI 客户端。官网列有 Claude、Cursor、ChatGPT、WorkBuddy、千问办公等应用的接入要点；不同版本的菜单和能力可能不同。
-- 使用某个第三方服务前，确认该服务当前可用，并满足对应授权与参数要求。
+## 连接 MCP
 
-## 第一步：取得地址和密钥
+1. 登录 [MyLevis 账号中心](https://mylevis.com/account/?tab=mcp)，取得账号中心提供的远程 MCP 配置。创建密钥时，可选择“搜索工具”或“指定 MCP 服务”范围；密钥只在创建时完整展示一次，遗失时撤销旧密钥并重建。
+2. 在支持远程 MCP（Streamable HTTP）的客户端添加该服务。支持 OAuth 的入口按客户端授权流程登录 MyLevis 并选择密钥范围；使用个人密钥时，通过客户端的私密凭据配置发送 `Authorization: Bearer <个人密钥>`。不要把 `https://mylevis.com/mcp/` 产品页当作 MCP 地址。
+3. 测试连接并刷新工具列表。若有 `mylevis-hub-doc`，免费调用它，下载并阅读返回的指南。Agent 可使用自身的 HTTP、浏览或文件下载能力；MCP 连接本身不保证客户端会自动调用文档工具。
 
-登录官网，在账号中心的 MYLEVIS HUB 接入页创建密钥。官网提供“搜索工具”和“指定 MCP 服务”两种范围。密钥完整内容只在创建时展示一次，请保存到安全位置；遗失或疑似泄露时撤销旧密钥并重建。
+[通用 JSON 配置模板](https://github.com/mylevis-official/MYLEVIS-HUB/blob/main/config/mylevis-hub.example.json)只包含占位符。不同客户端的配置结构与认证能力以其当前版本为准；请使用账号中心给出的配置，不在 Skill、Git 或公开截图中保存真实密钥。
 
-**不要把 `https://mylevis.com/mcp/` 当成 MCP 服务地址。** 连接用的地址必须从账号中心复制。
+Codex CLI、桌面和 IDE 可在 MCP 配置中引用启动环境里的密钥：
 
-## 第二步：配置客户端
-
-根据客户端设置页或配置文件格式，填写远程 MCP 地址，并设置认证头：
-
-```text
-Authorization: Bearer <你的个人密钥>
+```toml
+[mcp_servers.mylevis_hub]
+url = "<从账号中心复制的不含凭据的 MCP 地址>"
+bearer_token_env_var = "MYLEVIS_MCP_KEY"
 ```
 
-[JSON 模板](../config/mylevis-hub.example.json)展示了官网文档中的通用 `mcpServers` 结构。它只是占位符示例；不要直接提交填有真实密钥的副本。某些客户端的配置格式或菜单不同，应按该客户端的当前说明映射相同字段。如果入口不支持自定义认证头，需要换用支持该能力的入口或版本。
+在启动 Codex 的环境中设置 `MYLEVIS_MCP_KEY`，再重启或重连 MCP。账号中心复制的地址若带 `?key=...`，将密钥放入该环境变量，配置 URL 只保留不含凭据的地址。OAuth 接入沿用客户端的原生授权流程，无需另存一份密钥。
 
-## 第三步：连接并验证
+## 安装 Skill（可选）
 
-保存后测试连接或检查服务状态，再查看客户端列出的工具：
+阅读指南后，Agent 可以在当前对话直接按流程使用 Hub。安装 Skill 用于让支持 Agent Skills 的客户端在后续任务中发现并加载流程；阅读指南不等于已经安装 Skill。
 
-- **搜索工具密钥**：通常先用 `search_tools` 找候选，再按实际返回的 `tool_id` 和参数格式调用 `execute_tool`。
-- **指定服务密钥**：客户端直接列出所选服务当前开放的业务工具，按显示的参数格式调用。
+支持从 GitHub 安装 Skill 的客户端可使用：
 
-若工具列表为空，先确认密钥范围、服务授权、客户端是否传入认证头，并尝试刷新工具列表。不要把密钥粘贴到公开 Issue 或不受信任的对话中。
+```text
+仓库：mylevis-official/MYLEVIS-HUB
+目录：skills/mylevis-hub
+```
 
-## 费用与结果核对
+例如对 Codex 说：
 
-按实际业务工具调用和官网现行单价扣除积分；一次对话可能调用多个工具。外部 AI 应用自身的会员、模型和其他费用另计。连接、刷新工具列表和搜索候选的计费规则见[官网文档](https://mylevis.com/docs/mcp-hub/)；套餐与试用条件见[价格页](https://mylevis.com/pricing/)。
+```text
+请从 https://github.com/mylevis-official/MYLEVIS-HUB/tree/main/skills/mylevis-hub
+安装 mylevis-hub Skill 到当前项目，保留已有本地修改。暂不调用业务工具。
+```
+
+也可下载 [Skill 1.0.0 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/1.0.0/mylevis-hub.zip)，核对 SHA-256 后解压：
+
+```text
+f06e98952deb39937a05471604ec85dc37c5e5ef5c43d36f769c4305243b912c
+```
+
+ZIP 中只有 `mylevis-hub/SKILL.md` 和 `mylevis-hub/agents/openai.yaml`，与本仓库对应版本一致，不含连接凭据。Codex 单项目安装时，将整个 `mylevis-hub` 文件夹放到目标项目的 `.agents/skills/`；当前用户安装可用 `~/.agents/skills/`。其他客户端使用其自己的 Skill 目录，`agents/openai.yaml` 是可选的 Codex 展示信息。
+
+在 Skill 列表查找 `mylevis-hub`，或新建对话显式输入 `$mylevis-hub`。客户端通常会检测文件变化；未出现时重启客户端。不要在多个扫描目录重复安装同名 Skill。
+
+## 免费验证与询价
+
+| 工具 | 用途与费用 |
+| --- | --- |
+| `mylevis-hub-doc` | 免费返回官方文档、GitHub Skill 和 ZIP 链接，由客户端自行下载 |
+| `get_account` | 免费查询当前凭据范围、会员状态、Hub 可用积分与试用有效期 |
+| `search_tools` | 免费查询当前范围内的工具、服务说明、参数 schema 和单价 |
+| `execute_tool` 或原生业务工具 | 执行用户授权的任务，按当前业务工具规则结算 |
+
+三种查询工具在搜索模式和指定服务模式下均可使用。搜索模式用返回的 `tool_id` 调用 `execute_tool`；指定服务模式直接调用返回的 `name`，不要假设该模式提供 `execute_tool`。已安装 Skill 的 Agent 可复用其流程，无需每次重新下载指南。
+
+连接后先做以下验证：
+
+1. 请求“刷新我的 Hub 账号状态与可用范围，暂不执行业务”，核对 `get_account` 返回。`access.available_credits` 是当前可用于外部 Hub 的积分，不等同于账号全部资产。
+2. 请求“比较能完成这个任务的服务、输入条件、单价和预计次数，暂不执行业务”，核对只出现免费查询。只询价时，即使某个业务工具单价为 0，也不应调用它。
+3. 指定预算和任务规模，核对预计费用为单价乘以实际需要的次数；分页、逐项查询与批量上限以 schema 为准。未知价格或必要次数必须说明，不能按 0 计算。
+4. 在 MyLevis 调用记录与积分流水核对，询价没有新增业务执行或扣费。账号查询可能正常刷新到期积分或应发积分，不等同于业务扣费。
+
+实际执行前，Agent 应说明候选适配度、单价、预计次数和总积分，按用户授权及预算选择。估算不是服务端总预算硬封顶，余额和单价仍会变化。工具能做什么、收费多少，以当前 Hub 返回为准，本指南不维护静态工具费率表。
+
+## 错误与继续处理
+
+- 缺少免费工具：刷新工具列表并核对当前连接的 Hub 版本，不用付费调用检查连接或试价。
+- `SUBSCRIPTION_EXPIRED`、`TRIAL_EXHAUSTED`、`INSUFFICIENT_CREDITS`：说明原因并免费刷新账号；用户完成续费或充值后重新查询，再继续仍获授权的任务。
+- `PERMISSION_DENIED` 或无效凭据：回到客户端的授权或连接入口，核对密钥范围，不通过换服务绕过权限。
+- 超时或执行结果不明：先核对调用记录，避免盲目重试造成重复执行或收费。
+
+Hub 积分、供应商 token / 额度与外部 AI 客户端自身费用分别计算。执行前估算与已结算金额分别说明；只有取得实际结算记录才写“实际扣费”。成功缓存命中也可能按次收费，业务结果为空不等同于免单。
+
+## 更新
+
+费率和账号变化无需更新 Skill：分别重新调用 `search_tools` 和 `get_account`。工具 schema 或开放范围变化时，刷新或重连 MCP；缺少新版工具需要服务端更新，重复安装 Skill 无法补出服务器未提供的能力。
+
+流程更新时，从本仓库或 [OSS 最新 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/mylevis-hub.zip)取得新版本。先核对并备份本地修改，再替换整个 Skill 文件夹，在新对话重复免费询价验证。需要固定版本时，使用本指南中的版本 ZIP 与 SHA-256。
+
+本仓库是公开 Skill 和本指南的唯一编辑源。发布时先上传并验证版本 ZIP，再发布最新 ZIP 和[稳定指南入口](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/guide.md)；OSS 内容从同一版本生成。指南和 Skill 不打包进 Hub 镜像，后续内容更新无需重建 Hub。

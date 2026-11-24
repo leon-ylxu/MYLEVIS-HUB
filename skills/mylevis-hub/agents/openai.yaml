@@ -1,0 +1,6 @@
+interface:
+  display_name: "MyLevis Hub"
+  short_description: "查询当前 Hub 服务和费用，结合任务与预算选工具，并执行已授权的业务调用"
+  default_prompt: "使用 $mylevis-hub 先比较能完成当前任务的服务、使用条件和预计积分，暂不执行业务调用。"
+policy:
+  allow_implicit_invocation: true
