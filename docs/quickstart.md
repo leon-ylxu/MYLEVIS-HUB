@@ -64,6 +64,8 @@ ZIP 中只有 `mylevis-hub/SKILL.md` 和 `mylevis-hub/agents/openai.yaml`，与�
 
 Agent 代装依赖 WorkBuddy 当前提供的文件权限和 Skill 识别能力，不能只凭“已下载”判断安装完成。无法自动安装时使用原生 ZIP 导入；不要为了补装 Skill 重配已有 MCP。
 
+通过文件目录补装时，将包含 `SKILL.md` 的 `mylevis-hub` 文件夹放到 `~/.workbuddy/skills/`；Windows 对应 `%USERPROFILE%\.workbuddy\skills\mylevis-hub\SKILL.md`。保留已有本地修改，重启 WorkBuddy 后在「已安装」检查，再从 Skill 的「去试试」发起新任务。这条目录安装与识别路径已在 WorkBuddy 5.12.3 验证；不要写入客户端托管的插件缓存目录。
+
 ### 首次接入
 
 在 WorkBuddy 插件市场找到官方 MYLEVIS HUB，按客户端提示登录 MyLevis 并授权。旧版 1.0.1 只提供 MCP；包含配套 Skill 的 1.2.0 连接器包仍须经过平台更新和审核，不能仅凭找到官方条目就认为已安装 Skill。
