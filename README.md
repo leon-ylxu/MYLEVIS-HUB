@@ -43,3 +43,23 @@ MYLEVIS HUB 是 MyLevis 提供的跨境电商 MCP 工具服务。它将不同平
 ## English summary
 
 MYLEVIS HUB is a commercial MCP tool service for cross-border e-commerce workflows. This repository contains a product overview and setup guidance; it does not contain the HUB server implementation. Start with the [setup guide](docs/quickstart.md), then consult the [official product page](https://mylevis.com/mcp/) and [current documentation](https://mylevis.com/docs/mcp-hub/) for availability, authentication, and pricing. The current product documentation is in Chinese.
+
+## 发布 Skill
+
+执行脚本生成固定版本 ZIP、稳定 ZIP、指南和 WorkBuddy 连接器包，并将指南的版本、下载链接和 SHA-256 同步回 `docs/quickstart.md`。`skills/mylevis-hub/SKILL.md` 是 Skill 正文与版本的唯一来源；`connectors/workbuddy/` 只维护 WorkBuddy 接入配置和图标，不复制维护第二份 Skill。
+
+```sh
+python scripts/prepare_skill_release.py stage out/mcp-hub
+```
+
+`out/mcp-hub/workbuddy/mylevis-hub.zip` 用于提交 WorkBuddy 开放平台，包含连接器元信息、远程 MCP 配置、现有品牌图标和同源 Skill。包版本由脚本从 Skill 读取，不手工填写两份版本号。
+
+连接器采用官方 `server-side` / `mcp_oauth`，复用现有 `https://mcphub.mylevis.com/external/mcp` 与 `mcp:call` 范围。正式提交前核对开放平台已有资产，验证浏览器授权、凭据刷新和免费查询；不能把元数据可达或打包通过当成平台已接受。平台接入要求见 [WorkBuddy 官方规范](https://open.workbuddy.cn/docs/connector)。现有个人密钥的自定义 MCP 接入继续可用，见[WorkBuddy 安装与补装](docs/quickstart.md#workbuddy)。
+
+先审阅并交付同一版本的 Skill、指南和连接器源文件，再依次上传并验证 `skills/<版本>/mylevis-hub.zip`、`skills/mylevis-hub.zip` 和 `guide.md`。下载验证通过后，脚本生成 `latest.json`。将这个文件最后上传到同一 OSS 目录。
+
+```sh
+python scripts/prepare_skill_release.py mark out/mcp-hub --verify-published
+```
+
+本地验收可在独立输出目录执行 `mark`，省略 `--verify-published`。仅将经公开下载验证生成的版本标记用于发布。

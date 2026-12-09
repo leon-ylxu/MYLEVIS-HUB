@@ -1,0 +1,29 @@
+{
+  "name": "MYLEVIS HUB",
+  "name_zh": "MYLEVIS HUB",
+  "name_en": "MYLEVIS HUB",
+  "description": "查询跨境电商工具、使用条件和实时费用，按任务与预算调用服务。",
+  "description_zh": "查询跨境电商工具、使用条件和实时费用，按任务与预算调用服务。",
+  "description_en": "Find cross-border commerce tools, compare requirements and current prices, and run services within your task and budget.",
+  "source": "mylevis-hub",
+  "type": "mcp",
+  "auth_mode": "server-side",
+  "minWorkbuddyVersion": "4.24.0",
+  "server_auth": {
+    "auth_type": "mcp_oauth",
+    "data": {
+      "mcp_oauth": {
+        "server_url": "https://mcphub.mylevis.com/external/mcp",
+        "scopes": "mcp:call"
+      }
+    }
+  },
+  "examples_zh": [
+    "查询我的 Hub 可用积分和服务范围，暂不调用业务工具。",
+    "比较能查询亚马逊商品数据的服务、使用条件和预计积分，先报价。"
+  ],
+  "examples_en": [
+    "Check my available Hub credits and service scope without running business tools.",
+    "Compare tools for Amazon product research, their requirements and estimated credits. Quote first."
+  ]
+}

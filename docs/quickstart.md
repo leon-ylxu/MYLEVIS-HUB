@@ -1,6 +1,6 @@
 # 接入与使用 MyLevis Hub
 
-本指南与 Skill 1.1.0 配套。Skill 的查询流程要求 Hub 提供免费的 `get_account` 和 `search_tools`；提供 `mylevis-hub-doc` 的版本还会返回本指南、GitHub 和 ZIP 下载入口。支持费用回执的新版 Hub 另提供免费的 `get_usage`。文档与 Skill 已公开不代表你连接的服务器已更新；缺少工具时先刷新客户端工具列表，仍未出现则核对服务端版本，不通过业务调用试探。
+本指南与 Skill 1.2.0 配套。Skill 的查询流程要求 Hub 提供免费的 `get_account` 和 `search_tools`；提供 `mylevis-hub-doc` 的版本还会返回本指南、GitHub 和 ZIP 下载入口。支持费用回执的新版 Hub 另提供免费的 `get_usage`。文档与 Skill 已公开不代表你连接的服务器已更新；缺少工具时先刷新客户端工具列表，仍未出现则核对服务端版本，不通过业务调用试探。
 
 [GitHub 仓库](https://github.com/mylevis-official/MYLEVIS-HUB) · [Skill 源码](https://github.com/mylevis-official/MYLEVIS-HUB/tree/main/skills/mylevis-hub) · [官网接入说明](https://mylevis.com/docs/mcp-hub/) · [套餐与积分](https://mylevis.com/pricing/)
 
@@ -40,15 +40,43 @@ bearer_token_env_var = "MYLEVIS_MCP_KEY"
 安装 mylevis-hub Skill 到当前项目，保留已有本地修改。暂不调用业务工具。
 ```
 
-也可下载 [Skill 1.1.0 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/1.1.0/mylevis-hub.zip)，核对 SHA-256 后解压：
+也可下载 [Skill 1.2.0 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/1.2.0/mylevis-hub.zip)，核对 SHA-256 后解压：
 
 ```text
-99ffa47ded48df32424ba8911e2d38b0ccb0c96c585c8ac0b2d5251593e19c45
+e3a9a5019bea787e5bf456f6f6ab81cb08afd1984a9ac5a5255a502b22cefa79
 ```
 
 ZIP 中只有 `mylevis-hub/SKILL.md` 和 `mylevis-hub/agents/openai.yaml`，与本仓库对应版本一致，不含连接凭据。Codex 单项目安装时，将整个 `mylevis-hub` 文件夹放到目标项目的 `.agents/skills/`；当前用户安装可用 `~/.agents/skills/`。其他客户端使用其自己的 Skill 目录，`agents/openai.yaml` 是可选的 Codex 展示信息。
 
 在 Skill 列表查找 `mylevis-hub`，或新建对话显式输入 `$mylevis-hub`。客户端通常会检测文件变化；未出现时重启客户端。不要在多个扫描目录重复安装同名 Skill。
+
+## WorkBuddy
+
+### 已连接 Hub：只补装 Skill
+
+保留已有 MCP 连接和密钥，无需重新创建密钥。把下面这段不含密钥的指令发给 WorkBuddy：
+
+```text
+我已经连接 MYLEVIS HUB。请调用已连接服务的 mylevis-hub-doc，读取官方指南并下载官方 mylevis-hub Skill ZIP，核对指南中的 SHA-256 后安装到 WorkBuddy 可识别的 Skill 目录。保留现有 MCP 配置、密钥及 Skill 本地修改，不创建第二份同名 Skill，不让我重新提供密钥。安装后确认 WorkBuddy 已识别 mylevis-hub，只调用免费的 get_account 验证，不执行业务工具。如当前权限或工具不能完成安装，请说明具体缺口和已完成内容。
+```
+
+也可下载上方固定版本 ZIP，在 WorkBuddy 的技能页面选择「添加技能 → 上传技能」导入原 ZIP，无需先解压。新版客户端可能将入口统一放在「发现 → 插件」中，以实际页面为准。导入后在「已安装」查找 `mylevis-hub`，再新建任务验证。已有同名 Skill 时先核对本地修改，再使用客户端的更新入口，避免重复安装。
+
+Agent 代装依赖 WorkBuddy 当前提供的文件权限和 Skill 识别能力，不能只凭“已下载”判断安装完成。无法自动安装时使用原生 ZIP 导入；不要为了补装 Skill 重配已有 MCP。
+
+### 首次接入
+
+在 WorkBuddy 插件市场找到官方 MYLEVIS HUB，按客户端提示登录 MyLevis 并授权。旧版 1.0.1 只提供 MCP；包含配套 Skill 的 1.2.0 连接器包仍须经过平台更新和审核，不能仅凭找到官方条目就认为已安装 Skill。
+
+安装后确认技能列表中实际出现 `mylevis-hub`。市场仍为旧版或未提供 Skill 时，保留已有授权，按上方「只补装 Skill」完成安装。
+
+市场入口尚不可用时，按本指南「连接 MCP」使用账号中心提供的远程配置，再导入 Skill ZIP。手动配置类型为 `streamableHttp`，个人密钥保存在连接器的私密凭据配置中，通过 `Authorization: Bearer <个人密钥>` 发送，不必把密钥粘贴到对话。
+
+### 验证与迁移
+
+新任务中请求「使用 mylevis-hub，查询当前账号范围与可用积分，再比较工具和实时单价，暂不执行业务」。确认 Skill 已加载，且只出现免费查询；不能仅凭模型声称“已安装”验收。
+
+已有自定义 MCP 的用户可继续使用。自愿改用官方连接器时，先确认新连接可用，再停用重复的旧连接和手动安装 Skill；保留需要的本地修改，不撤销其他客户端仍在使用的密钥。
 
 ## 免费验证与询价
 
@@ -88,6 +116,10 @@ Hub 积分、供应商 token / 额度与外部 AI 客户端自身费用分别计
 
 费率和账号变化无需更新 Skill：分别重新调用 `search_tools` 和 `get_account`。工具 schema 或开放范围变化时，刷新或重连 MCP；缺少新版工具需要服务端更新，重复安装 Skill 无法补出服务器未提供的能力。
 
-流程更新时，从本仓库或 [OSS 最新 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/mylevis-hub.zip)取得新版本。先核对并备份本地修改，再替换整个 Skill 文件夹，在新对话重复免费询价验证。需要固定版本时，使用本指南中的版本 ZIP 与 SHA-256。
+通过 WorkBuddy 等插件市场安装的，在原客户端插件页更新，不再手动导入另一份同名 Skill。各市场有独立审核和发布进度；看到官方新版提示但插件页还没有更新时，继续使用当前版本，等待该渠道提供更新。
 
-本仓库是公开 Skill 和本指南的唯一编辑源。发布时先上传并验证版本 ZIP，再发布最新 ZIP 和[稳定指南入口](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/guide.md)；OSS 内容从同一版本生成。指南和 Skill 不打包进 Hub 镜像，后续内容更新无需重建 Hub。
+手动安装的，从本仓库或 [OSS 最新 ZIP](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/skills/mylevis-hub.zip)取得新版本。先核对并保留本地修改，再更新原 Skill 文件夹，在新对话重复免费询价验证。需要固定版本时，使用本指南中的版本 ZIP 与 SHA-256。
+
+从 Skill 1.2.0 起，支持静默读取官方版本的客户端可以在对话内提示新版。旧版用户沿用原有密钥，手动升级一次即可获得这项功能。
+
+本仓库维护公开 Skill 和指南。按[发布步骤](https://github.com/mylevis-official/MYLEVIS-HUB#发布-skill)生成并验证 ZIP、指南和版本标记。

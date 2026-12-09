@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mylevis-hub": {
+      "type": "streamableHttp",
+      "url": "https://mcphub.mylevis.com/external/mcp",
+      "timeout": 30000
+    }
+  }
+}

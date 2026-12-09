@@ -2,14 +2,20 @@
 name: mylevis-hub
 description: 通过 MyLevis MCP Hub 查询服务、费用、账号额度，按任务和预算比较工具并执行已授权的调用。用户提到 Hub、服务询价、剩余积分、预算选工具，或要用 Hub 完成业务任务时使用；不用于管理 MCP 服务器或编造未开放服务。
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # MyLevis Hub
 
 先查当前范围和费用，再选合适工具。价格、权限与余额以本次 Hub 返回为准，不从本文件、旧对话或第三方介绍推断。
 
-本技能要求当前 Hub 提供免费的 `get_account` 和 `search_tools`。缺少时先刷新客户端工具列表；仍未出现则说明该连接尚不支持本技能的查询流程，不通过业务调用试探。需要接入、安装或更新说明时，使用可用的 `mylevis-hub-doc` 或阅读[官方指南](https://github.com/mylevis-official/MYLEVIS-HUB/blob/main/docs/quickstart.md)。
+本技能要求当前 Hub 提供免费的 `get_account` 和 `search_tools`。缺少时先刷新客户端工具列表；仍未出现则说明该连接尚不支持本技能的查询流程，不通过业务调用试探。需要接入、安装或更新说明时，使用可用的 `mylevis-hub-doc` 或阅读[官方指南](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/guide.md)。
+
+## 检查 Skill 更新
+
+同一对话首次加载本 Skill 并使用 Hub 时，若客户端已有无需弹窗审批的只读 HTTP 能力，可读取一次 [官方版本标记](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/latest.json)，只读取 JSON 的 version 字段，无需发送密钥或本地版本。若无法静默读取、请求失败或返回的版本无效，继续处理当前任务。同一对话后续不再检查。
+
+按主版本、次版本、修订号逐段比较合法的 x.y.z 与本文件的 metadata.version。仅当官方版本更高时，在当前回复末尾附上一句「MyLevis Hub Skill 有新版（vX.Y.Z）。[查看更新说明](https://oss-ai-market.oss-cn-shenzhen.aliyuncs.com/mylevis-prod/mcp-hub/guide.md#更新)」。更新由用户发起，沿用原安装渠道：插件市场安装的在对应插件页更新，手动安装的按指南更新文件；市场版本可能稍后提供，不引导用户重复导入同名 Skill。检查版本时不启动安装、不写本地文件。
 
 ## 查询与选择
 
